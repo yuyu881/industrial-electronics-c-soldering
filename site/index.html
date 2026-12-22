@@ -1,94 +1,614 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>工業電子丙級｜量測板焊接流程 · yucs</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #24202d;
-      --purple: #4c256f;
-      --purple-light: #f0e8f7;
-      --line: #d9cde4;
-      --surface: #f7f4fa;
-      font-family: "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-width: 0; background: var(--surface); color: var(--ink); }
-    header { background: #3a1a5c; color: #fff; }
-    .shell { width: min(100% - 32px, 1536px); margin-inline: auto; }
-    .heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding-block: 16px; }
-    .heading p { margin: 0 0 4px; color: #eadcf6; font-size: 14px; line-height: 1.5; }
-    h1 { margin: 0; font-size: clamp(22px, 3vw, 32px); line-height: 1.4; }
-    .back { color: #fff; font-size: 15px; padding-block: 10px; }
-    main { padding-block: 16px; }
-    .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 12px; }
-    .details { margin: 0 auto 0 0; color: #51465e; font-size: 14px; }
-    .action {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-height: 44px; border: 1px solid var(--line); padding: 8px 16px;
-      border-radius: 8px; color: var(--purple); background: #fff;
-      font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.4;
-      text-decoration: none; cursor: pointer; white-space: nowrap;
-    }
-    .action.primary { background: var(--purple); border-color: var(--purple); color: #fff; }
-    .action:hover { background: var(--purple-light); }
-    .action.primary:hover { background: #3a1a5c; }
-    a:focus-visible, button:focus-visible { outline: 3px solid #b07a18; outline-offset: 3px; }
-    .viewer { width: 100%; height: max(420px, calc(100dvh - 210px)); min-height: 420px; border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden; }
-    .viewer:fullscreen { height: 100%; border: 0; border-radius: 0; }
-    .reader { display: block; width: 100%; height: 100%; border: 0; }
-    footer { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-block: 8px 16px; color: #5a4f65; font-size: 13px; }
-    [hidden] { display: none !important; }
-    @media (max-width: 560px) {
-      .shell { width: calc(100% - 24px); }
-      .heading { gap: 3px; padding-block: 12px; }
-      .details { flex-basis: 100%; }
-      .action { padding-inline: 12px; font-size: 14px; }
-      .viewer { height: 66dvh; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工業電子丙級｜量測板焊接流程</title>
+<style>
+:root {
+  --ink: #253c3c;
+  --muted: #6d7b77;
+  --paper: #f6f7f1;
+  --line: #dce3d8;
+  --green: #315f51;
+  --green-soft: #e9f0e7;
+  --accent: #deac57;
+  --media-share: 65%;
+  color-scheme: light;
+  font: 15px/1.5 "Segoe UI", "Microsoft JhengHei", sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; background: var(--paper); }
+button, .action {
+  display: inline-flex; justify-content: center; align-items: center;
+  min-height: 34px; padding: 6px 11px; border: 1px solid var(--line);
+  border-radius: 7px; background: #fff; color: var(--ink);
+  font: inherit; font-size: 12px; cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+button:hover:not(:disabled), .action:hover { background: var(--green-soft); border-color: #b0c4b1; }
+button:disabled { opacity: .4; cursor: default; }
+.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.primary:hover:not(:disabled) { background: #244b40; color: #fff; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.topbar {
+  display: grid; grid-template-columns: minmax(210px, 1fr) auto auto;
+  align-items: center; gap: 14px; min-height: 64px; padding: 8px 18px;
+  border-bottom: 1px solid var(--line); background: #fff;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-symbol { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border-radius: 9px; background: var(--green); color: white; font-size: 24px; }
+.overline { display: block; color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: 1.5px; }
+h1 { margin: 3px 0 0; font-size: 20px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.top-navigation, .nav-center, .top-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.top-navigation { justify-content: center; gap: 16px; }
+#nav-count, .projection-count { min-width: 52px; text-align: center; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.keyboard-hint { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.icon-button { font-size: 22px; padding: 2px 9px; line-height: 1; }
+.top-actions { justify-content: flex-end; flex-wrap: wrap; }
+
+.workspace { display: flex; min-height: 0; min-width: 0; overflow: hidden; position: relative; }
+.toc-column { display: flex; flex-direction: column; flex: 0 0 220px; min-height: 0; width: 220px; border-right: 1px solid var(--line); background: #f0f3eb; }
+.toc-controls { padding: 9px 10px 0; }
+.toc-controls button { width: 100%; justify-content: flex-start; }
+.menu-icon { margin-right: 6px; }
+.sidebar { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 12px 9px 9px; }
+.sidebar-heading { display: flex; justify-content: space-between; align-items: center; padding: 0 10px 10px; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+.sidebar-heading span:last-child { color: var(--muted); font-weight: 400; }
+.release-links { display: grid; gap: 7px; padding: 0 14px 10px; }
+.release-links a { color: var(--green); font-size: 12px; line-height: 1.5; text-underline-offset: 3px; }
+.page-list { overflow-y: auto; flex: 1; min-height: 0; margin: 0; padding: 1px 2px; list-style: none; }
+.page-item { width: 100%; white-space: normal; display: flex; justify-content: flex-start; align-items: baseline; gap: 10px; text-align: left; padding: 9px 8px; margin-bottom: 4px; background: transparent; border: 1px solid transparent; border-radius: 8px; }
+.page-item[aria-current="page"] { background: #fff; border-color: #cad7c5; box-shadow: 0 2px 6px #284c3510; }
+.page-item .number { font-size: 11px; min-width: 20px; color: var(--muted); }
+.page-item[aria-current="page"] .number { color: var(--green); }
+.page-title { font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.page-chapter { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+body.menu-hidden .toc-column { flex-basis: 56px; width: 56px; }
+body.menu-hidden .toc-controls { padding: 9px 4px 0; }
+body.menu-hidden .toc-controls button { justify-content: center; }
+body.menu-hidden .menu-label, body.menu-hidden .sidebar { display: none; }
+body.menu-hidden .menu-icon { margin: 0; }
+
+.lesson {
+  display: grid; grid-template-columns: minmax(0, var(--media-share)) 14px minmax(0, 1fr);
+  min-height: 0; min-width: 0; flex: 1; padding: 10px 16px 8px;
+}
+.media-pane { display: flex; flex-direction: column; min-height: 0; min-width: 0; padding-right: 10px; }
+.pane-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; font-size: 12px; font-weight: 650; }
+.pane-heading .muted { color: var(--muted); font-weight: 400; text-align: right; font-size: 11px; }
+.media-viewport {
+  display: flex; flex: 1; align-items: center; justify-content: center;
+  min-height: 0; min-width: 0; position: relative; overflow: hidden;
+  border: 1px solid #d8dfd2; border-radius: 12px; background: #e6eae1;
+  background-image: radial-gradient(#c4cebf 1px, transparent 1px); background-size: 18px 18px;
+}
+.media-viewport img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transform-origin: center; user-select: none; will-change: transform; }
+.media-viewport.zoomed { cursor: grab; touch-action: none; }
+.media-viewport.dragging { cursor: grabbing; }
+.media-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 40px; padding-top: 7px; }
+#zoom-value { min-width: 42px; text-align: center; color: var(--muted); font-size: 12px; }
+.media-hint { color: var(--muted); font-size: 11px; }
+.original-link { color: var(--green); margin-left: auto; font-size: 12px; text-underline-offset: 3px; }
+.divider { position: relative; cursor: col-resize; min-height: 30px; touch-action: none; }
+.divider::after { content: ""; position: absolute; left: 5px; top: calc(50% - 20px); width: 3px; height: 40px; border-radius: 8px; background: #b5c2ae; }
+.divider:hover::after, .divider:focus-visible::after { background: var(--green); }
+.notes-pane { min-width: 0; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; padding: 0 2px 8px 20px; }
+.step-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--green); font-size: 12px; margin: 3px 0 14px; }
+.step-line span:first-child { background: var(--green-soft); padding: 6px 9px; border-radius: 4px; }
+#lesson-title { margin: 0 0 18px; font-size: clamp(21px, 2vw, 31px); line-height: 1.4; overflow-wrap: anywhere; font-weight: 600; }
+#lesson-notes { font-size: 16px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; }
+body.notes-hidden .lesson { display: flex; }
+body.notes-hidden .media-pane { padding-right: 0; flex: 1; }
+body.notes-hidden .notes-pane, body.notes-hidden .divider { display: none; }
+.site-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; padding: 4px 12px; color: #5f6f63; background: var(--paper); border-top: 1px solid var(--line); font-size: 11px; }
+.course-disclaimer { flex-basis: 100%; text-align: center; line-height: 1.5; }
+
+.projection-controls { display: none; }
+body.projection { grid-template-rows: minmax(0, 1fr); background: #111; }
+body.projection .topbar, body.projection .site-footer, body.projection .toc-column, body.projection .notes-pane, body.projection .divider, body.projection .pane-heading, body.projection .media-controls { display: none !important; }
+body.projection .lesson { display: flex; padding: 0; }
+body.projection .media-pane { flex: 1; padding: 0; }
+body.projection .media-viewport { background: #111; border: 0; border-radius: 0; }
+body.projection .projection-controls { display: flex; position: fixed; right: 10px; bottom: 10px; align-items: center; gap: 6px; z-index: 10; background: #fffffff2; padding: 5px; border-radius: 8px; box-shadow: 0 2px 8px #0004; }
+@media (max-width: 1150px) { .keyboard-hint { display: none; } }
+@media (max-width: 1000px) { .topbar { gap: 8px; padding: 8px 12px; } .brand h1 { font-size: 17px; } .toc-column { width: 190px; flex-basis: 190px; } .lesson { padding: 8px 12px; } .notes-pane { padding-left: 14px; } }
+@media (max-width: 760px) {
+  .topbar { grid-template-columns: minmax(0, 1fr); gap: 6px; min-height: 0; padding: 8px 10px; }
+  .brand { gap: 7px; } .brand-symbol { width: 32px; height: 32px; font-size: 22px; } .brand h1 { font-size: 16px; } .overline { font-size: 8px; letter-spacing: 1px; }
+  .top-navigation, .top-actions { justify-content: center; }
+  .top-navigation button, .top-actions button, .top-actions .action { min-height: 38px; padding: 6px 9px; }
+  .toc-column { position: absolute; top: 0; bottom: 0; left: 0; z-index: 5; width: min(280px, 86vw); box-shadow: 8px 0 26px #18302220; }
+  body.menu-hidden .toc-column { width: 46px; height: 40px; bottom: auto; border: 0; background: transparent; box-shadow: none; }
+  body.menu-hidden .toc-controls { padding: 4px; }
+  .lesson, body.notes-hidden .lesson { display: flex; padding: 6px 8px; }
+  .media-pane { flex: 1; padding: 0; }
+  .pane-heading { padding-left: 46px; min-height: 38px; }
+  .divider { display: none; }
+  .notes-pane { position: absolute; right: 0; top: 0; bottom: 0; width: min(320px, 90vw); padding: 12px 16px; background: var(--paper); z-index: 6; border-left: 1px solid var(--line); box-shadow: -8px 0 26px #18302220; }
+  .media-hint { display: none; }
+  .site-footer { font-size: 10px; }
+}
+@media (max-height: 550px) and (min-width: 761px) {
+  .topbar { min-height: 48px; padding-block: 4px; }
+  .lesson { padding-block: 4px; }
+  .media-controls { min-height: 34px; padding-top: 3px; }
+}
+</style>
 </head>
-<body>
-  <header>
-    <div class="shell heading">
-      <div>
-        <p>工業電子丙級 · 第二站：儀表操作與訊號量測</p>
-        <h1>量測板焊接流程</h1>
+<body class="menu-hidden notes-hidden">
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-symbol" aria-hidden="true">▧</span>
+    <div><span class="overline">YUCS · TEACHING STUDIO</span><h1>工業電子丙級｜量測板焊接流程</h1></div>
+  </div>
+  <nav class="top-navigation" aria-label="授課導覽">
+    <div class="nav-center">
+      <button id="prev-page" type="button">← 上一頁</button>
+      <span id="nav-count" aria-live="polite" aria-label="目前頁碼">01 / 40</span>
+      <button id="next-page" class="primary" type="button">下一頁 →</button>
+    </div>
+    <span class="keyboard-hint">← → 翻頁 · Home / End 首末頁</span>
+  </nav>
+  <div class="top-actions">
+    <button id="toggle-notes" type="button" aria-controls="notes" aria-expanded="false">說明</button>
+    <a class="action" href="https://yuyu881.github.io/teaching/">教學入口</a>
+    <a class="action primary" id="download-pdf" href="./measurement-board-soldering.pdf" download="工業電子丙級量測板子焊接過程.pdf">下載 PDF</a>
+    <button id="fullscreen" class="icon-button" type="button" title="全螢幕授課" aria-label="全螢幕授課">⛶</button>
+  </div>
+</header>
+<div class="workspace">
+  <div class="toc-column">
+    <div class="toc-controls"><button id="toggle-menu" type="button" aria-label="開啟或收起教材目錄" aria-expanded="false" aria-controls="sidebar"><span class="menu-icon" aria-hidden="true">☰</span><span class="menu-label">目錄</span></button></div>
+    <aside id="sidebar" class="sidebar" aria-label="教材目錄">
+      <div class="sidebar-heading"><span>教材目錄</span><span>40 頁</span></div>
+      <nav class="release-links" aria-label="教材下載"><a href="./measurement-board-soldering.pdf" download="工業電子丙級量測板子焊接過程.pdf">下載原版格式 PDF</a><a href="./measurement-board-soldering.pdf#view=Fit" target="_blank" rel="noopener">開啟完整 PDF</a></nav>
+      <ol id="page-list" class="page-list"></ol>
+    </aside>
+  </div>
+  <main class="lesson" id="lesson">
+    <section class="media-pane" aria-label="教學畫面">
+      <div class="pane-heading"><span id="media-title">電路板焊接流程</span><span class="muted" id="media-page">第 01 頁</span></div>
+      <div class="media-viewport" id="media-viewport">
+        <img id="slide" src="./slides/page-01.webp" alt="第 1 頁：電路板焊接流程" width="1920" height="1080" draggable="false">
       </div>
-      <a class="back" href="https://yuyu881.github.io/teaching/">← 返回 yucs 教學入口</a>
-    </div>
-  </header>
-  <main class="shell">
-    <div class="toolbar" aria-label="PDF 閱讀與下載">
-      <p class="details">40 頁 · PDF 約 3.3 MB</p>
-      <button class="action" type="button" id="fullscreen" hidden>全螢幕</button>
-      <a class="action" id="read-pdf" href="./measurement-board-soldering.pdf#view=Fit" target="_blank" rel="noopener">全頁閱讀 ↗</a>
-      <a class="action primary" id="download-pdf" href="./measurement-board-soldering.pdf" download="工業電子丙級量測板子焊接過程.pdf">下載 PDF ↓</a>
-    </div>
-    <div class="viewer" id="pdf-viewer">
-      <iframe class="reader" id="pdf-reader" src="./measurement-board-soldering.pdf#view=Fit" title="工業電子丙級量測板焊接流程 PDF" allowfullscreen></iframe>
-    </div>
+      <div class="media-controls" aria-label="圖片縮放">
+        <button id="zoom-out" type="button" aria-label="縮小圖片">−</button>
+        <span id="zoom-value">100%</span>
+        <button id="zoom-in" type="button" aria-label="放大圖片">＋</button>
+        <button id="zoom-reset" type="button">完整圖片</button>
+        <span class="media-hint">放大後可拖移圖片</span>
+        <a class="original-link" id="read-pdf" href="./measurement-board-soldering.pdf#page=1&amp;view=Fit" target="_blank" rel="noopener">原始 PDF ↗</a>
+      </div>
+    </section>
+    <div id="divider" class="divider" role="separator" tabindex="0" aria-orientation="vertical" aria-label="調整圖片與說明寬度" aria-valuemin="35" aria-valuemax="85" aria-valuenow="65"></div>
+    <section id="notes" class="notes-pane" aria-label="教學文字說明">
+      <div class="step-line"><span id="chapter">元件清點與定位</span><span id="notes-page">01 / 40</span></div>
+      <h2 id="lesson-title">電路板焊接流程</h2>
+      <div id="lesson-notes"></div>
+    </section>
   </main>
-  <footer class="shell">
-    <span>© __PAGES_BUILD_YEAR__ yucs. 版權所有。</span>
-    <span>程式部署時間：<time datetime="__PAGES_BUILD_DATETIME__">__PAGES_BUILD_TIME__</time></span>
-    <span>教學參考，實作請依教師指導及檢定場地規定。</span>
-  </footer>
-  <script>
-    const reader = document.getElementById("pdf-viewer");
-    const fullscreen = document.getElementById("fullscreen");
-    if (document.fullscreenEnabled && reader.requestFullscreen) {
-      fullscreen.hidden = false;
-      fullscreen.addEventListener("click", async () => {
-        try {
-          await reader.requestFullscreen();
-        } catch {
-          window.location.href = document.getElementById("read-pdf").href;
-        }
-      });
-    }
-  </script>
+</div>
+<footer class="site-footer">
+  <span>© __PAGES_BUILD_YEAR__ yucs. 版權所有。</span>
+  <span>程式部署時間：<time datetime="__PAGES_BUILD_DATETIME__">__PAGES_BUILD_TIME__</time></span>
+  <span class="course-disclaimer">教學參考，實作請依教師指導及檢定場地規定。</span>
+</footer>
+<div class="projection-controls" aria-label="全螢幕授課控制">
+  <button id="projection-prev" type="button">← 上一頁</button>
+  <span class="projection-count" id="projection-count">01 / 40</span>
+  <button id="projection-next" class="primary" type="button">下一頁 →</button>
+  <button id="exit-projection" type="button">退出全螢幕</button>
+</div>
+<script type="application/json" id="page-data">[
+  {
+    "title": "電路板焊接流程",
+    "chapter": "元件清點與定位",
+    "file": "slides/page-01.webp",
+    "text": "工業電子丙級\n儀表操作與訊號量測\n電路板焊接流程\nby yucs 2025/12/02"
+  },
+  {
+    "title": "清點元件",
+    "chapter": "元件清點與定位",
+    "file": "slides/page-02.webp",
+    "text": "清點元件"
+  },
+  {
+    "title": "記錄題組電阻值",
+    "chapter": "元件清點與定位",
+    "file": "slides/page-03.webp",
+    "text": "把抽到題組上的\n電阻值寫到答案\n卷上\n如果評審允許，\n把各電阻的色碼\n環顏色一併寫上"
+  },
+  {
+    "title": "在零件面標註電阻值",
+    "chapter": "元件清點與定位",
+    "file": "slides/page-04.webp",
+    "text": "如果評審允許，把題組的電阻值也寫在\n零件面"
+  },
+  {
+    "title": "試題圖面劃線定位",
+    "chapter": "元件清點與定位",
+    "file": "slides/page-05.webp",
+    "text": "如果評審允許，在試題上劃線。\nY軸，從右邊開始，空2格，畫條垂直線，一共畫8條。\nX軸，從上方開始，空2格，畫1條水平線。空3格，畫水平線，共2條。"
+  },
+  {
+    "title": "電路板畫線",
+    "chapter": "元件清點與定位",
+    "file": "slides/page-06.webp",
+    "text": "用【2B鉛筆】，用相同的方式，在電路板上畫線。"
+  },
+  {
+    "title": "SW2 鑽孔定位",
+    "chapter": "元件清點與定位",
+    "file": "slides/page-07.webp",
+    "text": "把【SW2】的位置，劃出記號，準備鑽孔。"
+  },
+  {
+    "title": "鑽床安全與操作順序",
+    "chapter": "SW2 鑽孔",
+    "file": "slides/page-08.webp",
+    "text": "安全規定：\n1.戴上護目鏡。\n2.長髮者，要綁好。\n3.有戴領帶的，要\n先收起來。\n4.不可以帶手套。\n操作順序：\n1.先不要送電\n2.左手固定好電路板，\n右手操作鑽床拉柄。\n3.多次確認位置後，\n再送電。"
+  },
+  {
+    "title": "SW2 鑽孔",
+    "chapter": "SW2 鑽孔",
+    "file": "slides/page-09.webp",
+    "text": "鑽的時候，速度不\n要太快，不然後面\n的焊點容易脫落。"
+  },
+  {
+    "title": "SW2 鑽孔完成",
+    "chapter": "SW2 鑽孔",
+    "file": "slides/page-10.webp",
+    "text": ""
+  },
+  {
+    "title": "確認電阻值",
+    "chapter": "電阻準備",
+    "file": "slides/page-11.webp",
+    "text": "把題組中所需要的電\n阻剪下，剪下前要測\n量電阻值是否正確。"
+  },
+  {
+    "title": "剪下所需電阻（一）",
+    "chapter": "電阻準備",
+    "file": "slides/page-12.webp",
+    "text": "把題組中所需要的電阻剪下。\n注意斜口鉗剪的時候的方向。"
+  },
+  {
+    "title": "剪下所需電阻（二）",
+    "chapter": "電阻準備",
+    "file": "slides/page-13.webp",
+    "text": "把題組中所需要的電阻剪下。\n注意斜口鉗剪的時候的方向。"
+  },
+  {
+    "title": "準備所需電阻",
+    "chapter": "電阻準備",
+    "file": "slides/page-14.webp",
+    "text": "把所需電阻全部剪下。\n或是焊一顆、剪一顆。"
+  },
+  {
+    "title": "再次確認電阻值",
+    "chapter": "電阻準備",
+    "file": "slides/page-15.webp",
+    "text": "再次確認電阻值，是否正確。\n一定要再三確認，焊錯要解焊，\n焊點很容易脫落。"
+  },
+  {
+    "title": "利用反向夾折接腳",
+    "chapter": "電阻準備",
+    "file": "slides/page-16.webp",
+    "text": "利用反向夾，折電阻接腳。\n不要用錯位置。\n可以一次折好，或是焊一\n顆、折一次。"
+  },
+  {
+    "title": "反向夾錯誤位置",
+    "chapter": "電阻準備",
+    "file": "slides/page-17.webp",
+    "text": "錯的位置"
+  },
+  {
+    "title": "放置第一顆電阻 R1",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-18.webp",
+    "text": "放第一顆電阻R1\n注意方向，誤差環(金色)一定在下方。\n焊接順序：從元件最低的開始焊"
+  },
+  {
+    "title": "接腳彎折與佈線",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-19.webp",
+    "text": "黃色線為電阻、電容的接腳\n左手壓緊電阻，右手折死接腳"
+  },
+  {
+    "title": "固定電阻並焊接",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-20.webp",
+    "text": "焊接時，可用中指或無名指，\n稍微壓住電路板，以確定電\n阻有平貼電路板。"
+  },
+  {
+    "title": "零件面：R1～R4、D1",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-21.webp",
+    "text": "零件面：\nR1、R2、R3、R4、D1"
+  },
+  {
+    "title": "佈線面：R1～R4、D1",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-22.webp",
+    "text": "佈線面：\nR1、R2、R3、R4、D1"
+  },
+  {
+    "title": "零件面：R6～R11",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-23.webp",
+    "text": "零件面：R6、R7、R8、R9、\nR10、R11"
+  },
+  {
+    "title": "佈線面：R6～R11",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-24.webp",
+    "text": "佈線面：R6、R7、R8、R9、\nR10、R11"
+  },
+  {
+    "title": "零件面：C1、C2、SW2",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-25.webp",
+    "text": "零件面：C1、C2、SW2"
+  },
+  {
+    "title": "佈線面：C1、C2、SW2",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-26.webp",
+    "text": "佈線面：C1、C2、SW2"
+  },
+  {
+    "title": "零件面：R5、7812",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-27.webp",
+    "text": "零件面：R5、7812\n利用7812來墊高R5\n注意：7812方向(金屬向右)"
+  },
+  {
+    "title": "零件面：J1、R5、7812",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-28.webp",
+    "text": "零件面：J1、R5、7812"
+  },
+  {
+    "title": "佈線面：J1、R5、7812",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-29.webp",
+    "text": "佈線面：J1、R5、7812"
+  },
+  {
+    "title": "零件面：RL1～RL5",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-30.webp",
+    "text": "零件面：RL1~RL5"
+  },
+  {
+    "title": "佈線面：RL1～RL5",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-31.webp",
+    "text": "佈線面：RL1~RL5"
+  },
+  {
+    "title": "安裝接線柱",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-32.webp",
+    "text": "零件面：接線柱(銅柱)\n用尖嘴鉗夾住，慢慢旋轉"
+  },
+  {
+    "title": "避開接線柱（一）",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-33.webp",
+    "text": "佈線面：有線卡到接線柱的話，【往旁邊移】"
+  },
+  {
+    "title": "避開接線柱（二）",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-34.webp",
+    "text": "佈線面：有線卡到接線柱的話，【往旁邊移】"
+  },
+  {
+    "title": "裸銅線補焊（一）",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-35.webp",
+    "text": "佈線面：剩下還沒接好的，就要用裸銅線焊起來，可以先用\n2B鉛筆把要焊的線，畫上去。"
+  },
+  {
+    "title": "裸銅線補焊（二）",
+    "chapter": "元件與線路焊接",
+    "file": "slides/page-36.webp",
+    "text": "佈線面：剩下還沒接好的，就要用裸銅線焊起來，可以先用\n2B鉛筆把要焊的線，畫上去。"
+  },
+  {
+    "title": "零件面完成圖",
+    "chapter": "完工核對",
+    "file": "slides/page-37.webp",
+    "text": "零件面：完成圖"
+  },
+  {
+    "title": "佈線面完成圖",
+    "chapter": "完工核對",
+    "file": "slides/page-38.webp",
+    "text": "佈線面：完成圖"
+  },
+  {
+    "title": "核對接線",
+    "chapter": "完工核對",
+    "file": "slides/page-39.webp",
+    "text": "佈線面：\n完成圖。要在\n仔細核對，接\n線有沒有錯誤。"
+  },
+  {
+    "title": "標示量測點代號",
+    "chapter": "完工核對",
+    "file": "slides/page-40.webp",
+    "text": "零件面：\n完成後，在接線柱旁寫上測量點代號。"
+  }
+]</script>
+<script>
+const pages = JSON.parse(document.getElementById("page-data").textContent);
+const $ = id => document.getElementById(id);
+const viewport = $("media-viewport"), slide = $("slide");
+const pageButtons = [];
+let current = 0, zoom = 1, panX = 0, panY = 0, drag = null, mediaShare = 65, nativeFullscreen = false;
+const pad = value => String(value).padStart(2, "0");
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+pages.forEach((page, index) => {
+  const li = document.createElement("li");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "page-item";
+  const number = document.createElement("span");
+  number.className = "number";
+  number.textContent = pad(index + 1);
+  const info = document.createElement("span");
+  const title = document.createElement("span");
+  title.className = "page-title";
+  title.textContent = page.title;
+  const chapter = document.createElement("span");
+  chapter.className = "page-chapter";
+  chapter.textContent = page.chapter;
+  info.append(title, chapter);
+  button.append(number, info);
+  button.addEventListener("click", () => {
+    go(index);
+    if (matchMedia("(max-width:760px)").matches) setMenu(false);
+  });
+  li.append(button);
+  $("page-list").append(li);
+  pageButtons.push(button);
+});
+
+function updateZoom() {
+  const maxX = Math.max(0, (slide.offsetWidth * zoom - viewport.clientWidth) / 2);
+  const maxY = Math.max(0, (slide.offsetHeight * zoom - viewport.clientHeight) / 2);
+  panX = clamp(panX, -maxX, maxX);
+  panY = clamp(panY, -maxY, maxY);
+  slide.style.transform = "translate(" + panX + "px," + panY + "px) scale(" + zoom + ")";
+  $("zoom-value").textContent = Math.round(zoom * 100) + "%";
+  $("zoom-out").disabled = zoom <= 1;
+  $("zoom-in").disabled = zoom >= 4;
+  viewport.classList.toggle("zoomed", zoom > 1);
+}
+function setZoom(value) {
+  zoom = clamp(value, 1, 4);
+  if (zoom === 1) { panX = 0; panY = 0; }
+  updateZoom();
+}
+function go(index) {
+  current = clamp(index, 0, pages.length - 1);
+  const page = pages[current];
+  const count = pad(current + 1) + " / " + pad(pages.length);
+  slide.src = "./" + page.file;
+  slide.alt = "第 " + (current + 1) + " 頁：" + page.title;
+  $("nav-count").textContent = count;
+  $("projection-count").textContent = count;
+  $("notes-page").textContent = count;
+  $("media-title").textContent = page.title;
+  $("media-page").textContent = "第 " + pad(current + 1) + " 頁";
+  $("chapter").textContent = page.chapter;
+  $("lesson-title").textContent = page.title;
+  $("lesson-notes").textContent = page.text || "本頁以照片呈現。";
+  $("read-pdf").href = "./measurement-board-soldering.pdf#page=" + (current + 1) + "&view=Fit";
+  for (const id of ["prev-page", "projection-prev"]) $(id).disabled = current === 0;
+  for (const id of ["next-page", "projection-next"]) $(id).disabled = current === pages.length - 1;
+  pageButtons.forEach((button, i) => {
+    if (i === current) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  if (!document.body.classList.contains("menu-hidden")) pageButtons[current].scrollIntoView({ block: "nearest" });
+  setZoom(1);
+  history.replaceState(null, "", "#page=" + (current + 1));
+}
+function setMenu(open) {
+  document.body.classList.toggle("menu-hidden", !open);
+  $("toggle-menu").setAttribute("aria-expanded", String(open));
+  if (open) pageButtons[current].scrollIntoView({ block: "nearest" });
+  requestAnimationFrame(updateZoom);
+}
+function setNotes(open) {
+  document.body.classList.toggle("notes-hidden", !open);
+  $("toggle-notes").setAttribute("aria-expanded", String(open));
+  $("toggle-notes").textContent = open ? "收起說明" : "說明";
+  requestAnimationFrame(updateZoom);
+}
+function resizeMedia(value) {
+  mediaShare = clamp(value, 35, 85);
+  document.documentElement.style.setProperty("--media-share", mediaShare + "%");
+  $("divider").setAttribute("aria-valuenow", Math.round(mediaShare));
+  updateZoom();
+}
+function setProjection(active) {
+  document.body.classList.toggle("projection", active);
+  requestAnimationFrame(updateZoom);
+}
+async function enterProjection() {
+  setProjection(true);
+  try {
+    if (document.fullscreenEnabled && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+  } catch {
+    // In restricted browsers the layout still fills the available browser viewport.
+  }
+}
+function exitProjection() {
+  setProjection(false);
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement) nativeFullscreen = true;
+  else if (nativeFullscreen) { nativeFullscreen = false; setProjection(false); }
+});
+$("prev-page").onclick = $("projection-prev").onclick = () => go(current - 1);
+$("next-page").onclick = $("projection-next").onclick = () => go(current + 1);
+$("toggle-menu").onclick = () => setMenu(document.body.classList.contains("menu-hidden"));
+$("toggle-notes").onclick = () => setNotes(document.body.classList.contains("notes-hidden"));
+$("zoom-in").onclick = () => setZoom(zoom * 1.25);
+$("zoom-out").onclick = () => setZoom(zoom / 1.25);
+$("zoom-reset").onclick = () => setZoom(1);
+$("fullscreen").onclick = enterProjection;
+$("exit-projection").onclick = exitProjection;
+slide.addEventListener("load", updateZoom);
+new ResizeObserver(updateZoom).observe(viewport);
+viewport.addEventListener("pointerdown", event => {
+  if (zoom <= 1 || event.button !== 0) return;
+  drag = { x: event.clientX, y: event.clientY, panX, panY };
+  viewport.setPointerCapture(event.pointerId);
+  viewport.classList.add("dragging");
+});
+viewport.addEventListener("pointermove", event => {
+  if (!drag) return;
+  panX = drag.panX + event.clientX - drag.x;
+  panY = drag.panY + event.clientY - drag.y;
+  updateZoom();
+});
+function endDrag() { drag = null; viewport.classList.remove("dragging"); }
+viewport.addEventListener("pointerup", endDrag);
+viewport.addEventListener("pointercancel", endDrag);
+viewport.addEventListener("lostpointercapture", endDrag);
+const divider = $("divider");
+divider.addEventListener("pointerdown", event => divider.setPointerCapture(event.pointerId));
+divider.addEventListener("pointermove", event => {
+  if (!divider.hasPointerCapture(event.pointerId)) return;
+  const bounds = $("lesson").getBoundingClientRect();
+  resizeMedia((event.clientX - bounds.left) * 100 / bounds.width);
+});
+divider.addEventListener("keydown", event => {
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    event.stopPropagation();
+    resizeMedia(mediaShare + (event.key === "ArrowLeft" ? -2 : 2));
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+  if (event.key === "Escape" && document.body.classList.contains("projection")) { exitProjection(); return; }
+  if (event.key === "ArrowLeft") { event.preventDefault(); go(current - 1); }
+  else if (event.key === "ArrowRight") { event.preventDefault(); go(current + 1); }
+  else if (event.key === "Home") { event.preventDefault(); go(0); }
+  else if (event.key === "End") { event.preventDefault(); go(pages.length - 1); }
+});
+const initialPage = Number(new URLSearchParams(location.hash.slice(1)).get("page"));
+go(Number.isInteger(initialPage) && initialPage >= 1 ? initialPage - 1 : 0);
+</script>
 </body>
 </html>
