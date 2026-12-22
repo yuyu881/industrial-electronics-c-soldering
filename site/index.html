@@ -36,8 +36,9 @@
     .action:hover { background: var(--purple-light); }
     .action.primary:hover { background: #3a1a5c; }
     a:focus-visible, button:focus-visible { outline: 3px solid #b07a18; outline-offset: 3px; }
-    .reader { width: 100%; height: max(420px, calc(100dvh - 210px)); min-height: 420px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-    .reader:fullscreen { height: 100%; border: 0; border-radius: 0; }
+    .viewer { width: 100%; height: max(420px, calc(100dvh - 210px)); min-height: 420px; border: 1px solid var(--line); border-radius: 10px; background: #fff; overflow: hidden; }
+    .viewer:fullscreen { height: 100%; border: 0; border-radius: 0; }
+    .reader { display: block; width: 100%; height: 100%; border: 0; }
     footer { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-block: 8px 16px; color: #5a4f65; font-size: 13px; }
     [hidden] { display: none !important; }
     @media (max-width: 560px) {
@@ -45,7 +46,7 @@
       .heading { gap: 3px; padding-block: 12px; }
       .details { flex-basis: 100%; }
       .action { padding-inline: 12px; font-size: 14px; }
-      .reader { height: 66dvh; }
+      .viewer { height: 66dvh; }
     }
   </style>
 </head>
@@ -66,7 +67,9 @@
       <a class="action" id="read-pdf" href="./measurement-board-soldering.pdf#view=Fit" target="_blank" rel="noopener">全頁閱讀 ↗</a>
       <a class="action primary" id="download-pdf" href="./measurement-board-soldering.pdf" download="工業電子丙級量測板子焊接過程.pdf">下載 PDF ↓</a>
     </div>
-    <iframe class="reader" id="pdf-reader" src="./measurement-board-soldering.pdf#view=Fit" title="工業電子丙級量測板焊接流程 PDF" allowfullscreen></iframe>
+    <div class="viewer" id="pdf-viewer">
+      <iframe class="reader" id="pdf-reader" src="./measurement-board-soldering.pdf#view=Fit" title="工業電子丙級量測板焊接流程 PDF" allowfullscreen></iframe>
+    </div>
   </main>
   <footer class="shell">
     <span>© __PAGES_BUILD_YEAR__ yucs. 版權所有。</span>
@@ -74,7 +77,7 @@
     <span>教學參考，實作請依教師指導及檢定場地規定。</span>
   </footer>
   <script>
-    const reader = document.getElementById("pdf-reader");
+    const reader = document.getElementById("pdf-viewer");
     const fullscreen = document.getElementById("fullscreen");
     if (document.fullscreenEnabled && reader.requestFullscreen) {
       fullscreen.hidden = false;
