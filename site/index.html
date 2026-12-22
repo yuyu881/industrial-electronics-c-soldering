@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工業電子丙級｜量測板焊接流程 · yucs</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #24202d;
+      --purple: #4c256f;
+      --purple-light: #f0e8f7;
+      --line: #d9cde4;
+      --surface: #f7f4fa;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 0; background: var(--surface); color: var(--ink); }
+    header { background: #3a1a5c; color: #fff; }
+    .shell { width: min(100% - 32px, 1536px); margin-inline: auto; }
+    .heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding-block: 16px; }
+    .heading p { margin: 0 0 4px; color: #eadcf6; font-size: 14px; line-height: 1.5; }
+    h1 { margin: 0; font-size: clamp(22px, 3vw, 32px); line-height: 1.4; }
+    .back { color: #fff; font-size: 15px; padding-block: 10px; }
+    main { padding-block: 16px; }
+    .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 12px; }
+    .details { margin: 0 auto 0 0; color: #51465e; font-size: 14px; }
+    .action {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; border: 1px solid var(--line); padding: 8px 16px;
+      border-radius: 8px; color: var(--purple); background: #fff;
+      font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.4;
+      text-decoration: none; cursor: pointer; white-space: nowrap;
+    }
+    .action.primary { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .action:hover { background: var(--purple-light); }
+    .action.primary:hover { background: #3a1a5c; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #b07a18; outline-offset: 3px; }
+    .reader { width: 100%; height: max(420px, calc(100dvh - 210px)); min-height: 420px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .reader:fullscreen { height: 100%; border: 0; border-radius: 0; }
+    footer { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-block: 8px 16px; color: #5a4f65; font-size: 13px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 560px) {
+      .shell { width: calc(100% - 24px); }
+      .heading { gap: 3px; padding-block: 12px; }
+      .details { flex-basis: 100%; }
+      .action { padding-inline: 12px; font-size: 14px; }
+      .reader { height: 66dvh; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell heading">
+      <div>
+        <p>工業電子丙級 · 第二站：儀表操作與訊號量測</p>
+        <h1>量測板焊接流程</h1>
+      </div>
+      <a class="back" href="https://yuyu881.github.io/teaching/">← 返回 yucs 教學入口</a>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="toolbar" aria-label="PDF 閱讀與下載">
+      <p class="details">40 頁 · PDF 約 3.3 MB</p>
+      <button class="action" type="button" id="fullscreen" hidden>全螢幕</button>
+      <a class="action" id="read-pdf" href="./measurement-board-soldering.pdf#view=Fit" target="_blank" rel="noopener">全頁閱讀 ↗</a>
+      <a class="action primary" id="download-pdf" href="./measurement-board-soldering.pdf" download="工業電子丙級量測板子焊接過程.pdf">下載 PDF ↓</a>
+    </div>
+    <iframe class="reader" id="pdf-reader" src="./measurement-board-soldering.pdf#view=Fit" title="工業電子丙級量測板焊接流程 PDF" allowfullscreen></iframe>
+  </main>
+  <footer class="shell">
+    <span>© __PAGES_BUILD_YEAR__ yucs. 版權所有。</span>
+    <span>程式部署時間：<time datetime="__PAGES_BUILD_DATETIME__">__PAGES_BUILD_TIME__</time></span>
+    <span>教學參考，實作請依教師指導及檢定場地規定。</span>
+  </footer>
+  <script>
+    const reader = document.getElementById("pdf-reader");
+    const fullscreen = document.getElementById("fullscreen");
+    if (document.fullscreenEnabled && reader.requestFullscreen) {
+      fullscreen.hidden = false;
+      fullscreen.addEventListener("click", async () => {
+        try {
+          await reader.requestFullscreen();
+        } catch {
+          window.location.href = document.getElementById("read-pdf").href;
+        }
+      });
+    }
+  </script>
+</body>
+</html>
